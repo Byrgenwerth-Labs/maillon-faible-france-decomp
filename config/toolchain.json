@@ -1,0 +1,11 @@
+{
+  "compilers": "~/ps2-compilers",
+  "cc": "ee-gcc2.9-991111/bin/ee-gcc",
+  "as": "ee-gcc2.9-991111/ee/bin/as",
+  "cflags": "-O0 -g -G8",
+  "asflags": "-g -G8",
+  "_optimised": "the movie player. The game's own code is not optimised",
+  "optimised": "code/SS_MPEG.c code/read.c code/readbuf.c code/audiodec.c code/vibuf.c code/videodec.c code/vobuf.c code/disp.c code/util.c code/strfile.c",
+  "optflags": "-O2",
+  "encoding": "cp1252"
+}
