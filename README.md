@@ -111,8 +111,9 @@ The map and the figures count the code that this project decompiles: 308,532 of 
 |---|---|---|---|
 | **The studio's own:** nu2, Traveller's Tales' library | 1037 | 364,432 | **not decompiled**; it has no types or lines of source in the debug info |
 | Libraries that come with the tools: Sony's, the C library, GCC's | 790 | 154,700 | part of every PS2 game |
-| Programs for the vector units |  | 49,136 | **not decompiled**; not C |
 | Without a name: the space between functions, and small pieces of the libraries |  | 4,024 |  |
+
+The programs for the vector units, 49,136 bytes, are here: 11 files in [`vu/`](vu), in the language of Sony's assembler. `python tools/vu.py check orig/SLES_507.09 vu` compares them with the original, and all are identical. The figures don't count them.
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
 
@@ -159,7 +160,7 @@ The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/Byrge
 
 - The game was never run for this project. What the comments say about it comes from reading the code.
 - There is no link step: functions are compared one by one, and no complete executable is built.
-- nu2, Sony's libraries and the programs of the vector units are not covered.
+- nu2 and Sony's libraries are not covered. The programs of the vector units are in `vu/`, and the figures don't count them.
 - 33 locals of the movie player and three of its small inline functions have names from other games with the same player, because this one's debug info doesn't list them. NOTES.md says which games.
 
 </details>

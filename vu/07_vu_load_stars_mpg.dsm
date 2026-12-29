@@ -1,0 +1,89 @@
+; VU1 overlay at PC 0x300. Star drawing with alternating output buffers.
+; The code toggles bit 7 of qword 21.x, adds 211 and keeps that packet address in VI14. VI15
+; advances through output. VI13 holds TOP.
+; NuRndrStreamInit references the packet. NuRndrStreamFlush uses NuRndrStreamPrependMPG to
+; queue stream code. Evidence from the linked ELF. No direct reference in src/.
+;
+; .vutext +0x076d0..+0x078d0  (512 bytes)
+; EE addresses are bytes. MPG and branch addresses count instruction pairs.
+; Inside MPG, _$name is the EE label and name is the VU branch target.
+
+vu_load_stars_mpg:
+    DMAret 31
+    VIFNOP
+
+    ; .DVP.overlay..0x1800.1332267011.31.0
+    MPG 0x300, 61
+    NOP                                       LQ.xyzw VF05, 19(VI00)
+    NOP                                       XTOP VI13
+    NOP                                       ILW.x VI15, 21(VI00)
+    NOP                                       IADDIU VI14, VI00, 128
+    NOP                                       IADDIU VI15, VI15, 128
+    NOP                                       IAND VI15, VI15, VI14
+    NOP                                       ISW.x VI15, 21(VI00)
+    NOP                                       IADDIU VI15, VI15, 210
+    NOP                                       IADDIU VI15, VI15, 1
+    NOP                                       IADD VI14, VI15, VI00
+    NOP                                       LQ.xyzw VF06, 0(VI13)
+    NOP                                       SQI.xyzw VF06, (VI15++)
+    NOP                                       ILW.x VI02, 2(VI13)
+    NOP                                       IADDIU VI03, VI13, 3
+    NOP                                       IADD VI02, VI03, VI02
+    NOP                                       LQI.xyzw VF06, (VI03++)
+    MULw.xyzw VF10, VF05, VF06w               NOP
+    MULAx.xyzw ACC, VF18, VF06x               NOP
+    MADDAy.xyzw ACC, VF19, VF06y              NOP
+    MADDAz.xyzw ACC, VF20, VF06z              NOP
+    MADDw.xyzw VF09, VF21, VF00w              NOP
+    MULAx.xyzw ACC, VF01, VF06x               NOP
+    MADDAy.xyzw ACC, VF02, VF06y              NOP
+    MADDAz.xyzw ACC, VF03, VF06z              NOP
+    CLIPw.xyz VF09, VF09w                     NOP
+    MADDw.xyzw VF08, VF04, VF00w              LQI.xyzw VF06, (VI03++)
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       FCAND VI01, 0x00003f
+    NOP                                       IBEQ VI01, VI00, drawloop
+    NOP                                       NOP
+    NOP                                       MOVE.xyzw VF08, VF00
+
+_$noclip0:                                        ; VU 0x320
+noclip0:
+_$drawloop:                                       ; VU 0x320
+drawloop:
+    MADDAw.xyzw ACC, VF21, VF00w              DIV Q, VF00w, VF08w
+    MULAx.xyzw ACC, VF18, VF06x               NOP
+    MADDAy.xyzw ACC, VF19, VF06y              NOP
+    MADDz.xyzw VF09, VF20, VF06z              NOP
+    FTOI0.xyzw VF10, VF10                     NOP
+    MULAx.xyzw ACC, VF01, VF06x               NOP
+    MADDAy.xyzw ACC, VF02, VF06y              NOP
+    CLIPw.xyz VF09, VF09w                     NOP
+    MADDAz.xyzw ACC, VF03, VF06z              NOP
+    MULq.xyz VF11, VF08, Q                    SQI.xyzw VF10, (VI15++)
+    MADDw.xyzw VF08, VF04, VF00w              ISW.w VI00, 0(VI15)
+    FTOI0.xyz VF11, VF11                      FCAND VI01, 0x00003f
+    MULw.xyzw VF10, VF05, VF06w               IBEQ VI01, VI00, noclip
+    NOP                                       NOP
+    NOP                                       MOVE.xyzw VF08, VF00
+
+_$noclip:                                         ; VU 0x32f
+noclip:
+    NOP                                       LQI.xyzw VF06, (VI03++)
+    NOP                                       IBNE VI02, VI03, drawloop
+    NOP                                       SQI.xyz VF11, (VI15++)
+    NOP                                       DIV Q, VF00w, VF08w
+    FTOI0.xyzw VF10, VF10                     NOP
+    NOP                                       SQI.xyzw VF10, (VI15++)
+    NOP                                       ISW.w VI00, 0(VI15)
+    NOP                                       WAITQ
+    MULq.xyz VF11, VF08, Q                    NOP
+    FTOI0.xyz VF11, VF11                      NOP
+    NOP                                       SQI.xyz VF11, (VI15++)
+    NOP                                       XGKICK VI14
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    .EndMPG
+    VIFNOP
+    VIFNOP
+    .EndDmaData
