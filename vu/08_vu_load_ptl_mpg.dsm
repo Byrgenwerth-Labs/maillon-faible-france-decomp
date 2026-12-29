@@ -1,0 +1,217 @@
+; VU1 overlay at PC 0x300. Particle or debris rendering (inferred from the entry names and
+; sprite loops).
+; VI04 reads TOP. VF31 takes the header, VI10 reads its x field and VI02 is used to submit the
+; resulting packet.
+; NuRndrStreamInit references the packet. NuRndrStreamFlush uses NuRndrStreamPrependMPG to
+; queue stream code. Evidence from the linked ELF. No direct reference in src/.
+;
+; .vutext +0x078d0..+0x07e20  (1360 bytes)
+; EE addresses are bytes. MPG and branch addresses count instruction pairs.
+; Inside MPG, _$name is the EE label and name is the VU branch target.
+
+vu_load_ptl_mpg:
+    DMAret 84
+    VIFNOP
+
+    ; .DVP.overlay..0x1800.3554290819.69.0
+    MPG 0x300, 167
+
+_$dsm_ptl:                                        ; VU 0x300
+dsm_ptl:
+    NOP                                       B deb_unclip
+    NOP                                       NOP
+    NOP                                       B deb_unclip
+    NOP                                       NOP
+    NOP[D]                                    B deb_unclip
+    NOP                                       NOP
+
+_$deb_clip:                                       ; VU 0x306
+deb_clip:
+_$deb_unclip:                                     ; VU 0x306
+deb_unclip:
+    SUB[I].xyzw VF06, VF06, VF06              LOI 0.5
+    SUB.xyzw VF10, VF10, VF10                 NOP
+    SUB.xyzw VF12, VF12, VF12                 NOP
+    SUB.xyzw VF18, VF18, VF18                 NOP
+    ADDi.xyzw VF07, VF06, I                   NOP
+    SUB.xyzw VF20, VF20, VF20                 NOP
+    SUB.xyzw VF21, VF21, VF21                 NOP
+    SUB.xyzw VF22, VF22, VF22                 NOP
+    SUB.xyzw VF23, VF23, VF23                 NOP
+    SUB[I].xyzw VF24, VF24, VF24              LOI 32768.0
+    SUB.xyzw VF26, VF26, VF26                 NOP
+    SUB.xyzw VF27, VF27, VF27                 NOP
+    SUB.xyzw VF28, VF28, VF28                 NOP
+    ADDi.xyzw VF08, VF06, I                   NOP
+    ADDi.w VF12, VF12, I                      NOP
+    ADDi.w VF21, VF21, I                      NOP
+    FTOI0[I].w VF12, VF12                     LOI 62.9
+    FTOI0.w VF21, VF21                        LQ.xyzw VF05, 60(VI00)
+    FTOI0.w VF22, VF22                        LQ.xyzw VF14, 61(VI00)
+    ADDi.xyzw VF23, VF23, I                   LQ.xyzw VF25, 62(VI00)
+    NOP[I]                                    LOI 65535.0
+    ADDi.y VF06, VF06, I                      NOP
+    NOP[I]                                    LOI 6720.0
+    NOP                                       IADDIU VI11, VI00, 1023
+    NOP                                       MR32.yz VF27, VF14
+    NOP                                       MR32.yz VF28, VF25
+    ADDi.xyzw VF10, VF10, I                   MR32.xy VF27, VF27
+    NOP                                       MR32.xy VF28, VF28
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    NOP                                       XTOP VI04
+    NOP                                       LQ.xyzw VF31, 0(VI04)
+
+_$SETUP:                                          ; VU 0x326
+SETUP:
+    SUB.xyzw VF24, VF24, VF24                 XTOP VI04
+    NOP                                       LQ.xyzw VF26, 1(VI04)
+    NOP                                       ILW.x VI10, 0(VI04)
+    NOP                                       LQ.xyzw VF18, 2(VI04)
+    NOP                                       IADDIU VI03, VI04, 1
+    SUB.w VF26, VF05, VF26                    IAND VI10, VI11, VI10
+    NOP                                       IADD VI08, VI10, VI10
+    NOP                                       IADD VI02, VI04, VI08
+    NOP                                       IADDIU VI02, VI02, 1
+    MULw.w VF20, VF26, VF26w                  FSAND VI07, 0x2
+    MULw.xyzw VF18, VF18, VF26w               IADDIU VI05, VI02, 1
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IADD VI08, VI08, VI03
+    FTOI0.w VF17, VF18                        SQ.xyzw VF31, 0(VI02)
+
+_$LOOP:                                           ; VU 0x335
+LOOP:
+    MULw.y VF20, VF05, VF20w                  MTIR VI09, VF17w
+    CLIPw.xyz VF24, VF10w                     IADDIU VI05, VI05, 9
+    ADD.xyz VF26, VF26, VF18                  IADDIU VI03, VI03, 2
+    ITOF0.w VF17, VF17                        NOP
+    ADD.y VF26, VF26, VF20                    IADDIU VI12, VI00, 63
+    MULAx.xyzw ACC, VF01, VF26x               FCAND VI01, 0x00000f
+    MADDAz.xyzw ACC, VF03, VF26z              IAND VI09, VI09, VI12
+    MADDAw.xyzw ACC, VF04, VF00w              IADD VI09, VI09, VI09
+    SUB.w VF17, VF18, VF17                    LQ.xyzw VF29, 66(VI09)
+    NOP                                       IBGTZ VI01, LASTOFF
+    NOP                                       LQ.xyzw VF30, 67(VI09)
+
+_$LASTRET:                                        ; VU 0x340
+LASTRET:
+    SUB.w VF18, VF23, VF18                    LQ.xyzw VF15, 64(VI09)
+    SUB.w VF20, VF00, VF17                    LQ.xyzw VF19, 65(VI09)
+    MADDy.xyzw VF16, VF02, VF26y              NOP
+    MULw.xyzw VF29, VF29, VF17w               NOP
+    MULw.xy VF30, VF30, VF17w                 FSAND VI12, 0x2
+    MULw.xy VF19, VF19, VF20w                 SQ.xyzw VF15, -9(VI05)
+    MULw.xyzw VF15, VF15, VF20w               DIV Q, VF00w, VF16w
+    SUB.w VF24, VF16, VF07                    IADD VI12, VI12, VI07
+    NOP                                       LQ.xyzw VF26, 0(VI03)
+    NOP                                       NOP
+    ADD.xyzw VF15, VF15, VF29                 NOP
+    ADD.xy VF19, VF19, VF30                   FSAND VI07, 0x2
+    NOP                                       NOP
+    NOP                                       NOP
+    ADDz.x VF22, VF00, VF15z                  MOVE.z VF12, VF16
+    ADDw.y VF22, VF00, VF15w                  NOP
+    ADD.xy VF21, VF16, VF19                   LQ.xyzw VF18, 1(VI03)
+    ADD.xy VF12, VF16, VF15                   NOP
+    NOP                                       NOP
+    ADD.xy VF16, VF21, VF22                   NOP
+    ADD.xy VF22, VF12, VF22                   NOP
+    SUB.w VF26, VF05, VF26                    MOVE.z VF21, VF12
+    NOP                                       IBGTZ VI12, NULL2
+    MULq.xyz VF16, VF16, Q                    MOVE.z VF22, VF12
+    MULq.xyz VF12, VF12, Q                    IBGTZ VI07, NULL
+    MULq.xyz VF21, VF21, Q                    FSAND VI07, 0x2
+    MULq.xyz VF22, VF22, Q                    SQ.xyzw VF25, -6(VI05)
+    MULw.w VF20, VF26, VF26w                  SQ.xyzw VF27, -4(VI05)
+    SUB.xy VF24, VF16, VF08                   MOVE.w VF16, VF22
+    FTOI0.xyz VF16, VF16                      SQ.xyzw VF28, -2(VI05)
+    MULw.xyzw VF18, VF18, VF26w               ISW.w VI00, -7(VI05)
+    FTOI0.xyz VF12, VF12                      SQ.xyzw VF14, -8(VI05)
+    FTOI0.xyz VF21, VF21                      SQ.xyzw VF16, -1(VI05)
+    FTOI0.xyz VF22, VF22                      SQ.xyzw VF12, -7(VI05)
+    FTOI0.w VF17, VF18                        SQ.xyzw VF21, -5(VI05)
+    NOP                                       IBNE VI03, VI08, LOOP
+    NOP                                       SQ.xyzw VF22, -3(VI05)
+    CLIPw.xyz VF24, VF10w                     NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       FCAND VI01, 0x00000f
+    NOP                                       NOP
+    NOP                                       IBEQ VI01, VI00, ONSCREEN
+    NOP                                       NOP
+    ITOF0.xy VF12, VF12                       NOP
+    ITOF0.xy VF21, VF21                       NOP
+    ITOF0.xy VF22, VF22                       NOP
+    ITOF0.xy VF16, VF16                       NOP
+    MAXx.xy VF12, VF12, VF06x                 NOP
+    MAXx.xy VF21, VF21, VF06x                 NOP
+    MAXx.xy VF22, VF22, VF06x                 NOP
+    MAXx.xy VF16, VF16, VF06x                 NOP
+    MINIy.xy VF12, VF12, VF06y                NOP
+    MINIy.xy VF21, VF21, VF06y                NOP
+    MINIy.xy VF22, VF22, VF06y                NOP
+    MINIy.xy VF16, VF16, VF06y                NOP
+    FTOI0.xy VF12, VF12                       NOP
+    FTOI0.xy VF21, VF21                       NOP
+    FTOI0.xy VF22, VF22                       NOP
+    FTOI0.xy VF16, VF16                       NOP
+    NOP                                       SQ.xyzw VF12, -7(VI05)
+    NOP                                       SQ.xyzw VF21, -5(VI05)
+    NOP                                       SQ.xyzw VF22, -3(VI05)
+    NOP                                       SQ.xyzw VF16, -1(VI05)
+
+_$ONSCREEN:                                       ; VU 0x381
+ONSCREEN:
+    NOP                                       XGKICK VI02
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    NOP                                       B SETUP
+    NOP                                       NOP
+
+_$NULL2:                                          ; VU 0x386
+NULL2:
+    NOP                                       NOP
+    NOP                                       FSAND VI07, 0x2
+
+_$NULL:                                           ; VU 0x388
+NULL:
+    SUB.xyz VF24, VF24, VF24                  SQ.xyzw VF12, -7(VI05)
+    MULw.xyzw VF18, VF18, VF26w               SQ.xyzw VF12, -5(VI05)
+    MULw.w VF20, VF26, VF26w                  SQ.xyzw VF12, -3(VI05)
+    NOP                                       IBNE VI03, VI08, LOOP
+    FTOI0.w VF17, VF18                        SQ.xyzw VF12, -1(VI05)
+    NOP                                       XGKICK VI02
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    NOP                                       B SETUP
+    NOP                                       NOP
+
+_$LASTOFF:                                        ; VU 0x392
+LASTOFF:
+    ITOF0.xy VF12, VF12                       NOP
+    ITOF0.xy VF21, VF21                       NOP
+    ITOF0.xy VF22, VF22                       NOP
+    ITOF0.xy VF16, VF16                       NOP
+    MAXx.xy VF12, VF12, VF06x                 NOP
+    MAXx.xy VF21, VF21, VF06x                 NOP
+    MAXx.xy VF22, VF22, VF06x                 NOP
+    MAXx.xy VF16, VF16, VF06x                 NOP
+    MINIy.xy VF12, VF12, VF06y                NOP
+    MINIy.xy VF21, VF21, VF06y                NOP
+    MINIy.xy VF22, VF22, VF06y                NOP
+    MINIy.xy VF16, VF16, VF06y                NOP
+    FTOI0.xy VF12, VF12                       NOP
+    FTOI0.xy VF21, VF21                       NOP
+    FTOI0.xy VF22, VF22                       NOP
+    FTOI0.xy VF16, VF16                       NOP
+    NOP                                       SQ.xyzw VF12, -16(VI05)
+    NOP                                       SQ.xyzw VF21, -14(VI05)
+    NOP                                       SQ.xyzw VF22, -12(VI05)
+    NOP                                       B LASTRET
+    NOP                                       SQ.xyzw VF16, -10(VI05)
+    .EndMPG
+    VIFNOP
+    VIFNOP
+    .EndDmaData
