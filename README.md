@@ -1,7 +1,36 @@
-# The Weakest Link decompilation (Europe)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <img src="docs/readme/banner-light.svg" alt="The Weakest Link. Europe, 2001. The show still has its lines. With the share of its functions and code matched so far." width="100%">
+</picture>
+
+<div align="center">
+
+*A byte-matching decompilation of The Weakest Link (Europe)*<br>
+*(PlayStation 2): C that the original compiler turns back*<br>
+*into the game's own instructions, function by function.*
+
+</div>
+
+<div align="center">
+
+<sub>[status](docs/status.svg) &nbsp;·&nbsp; [what the code revealed](NOTES.md) &nbsp;·&nbsp; [which C gives which code](docs/idioms.md) &nbsp;·&nbsp; [the source rules](AGENTS.md)</sub>
+
+</div>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-how-it-works-dark.svg">
+  <img src="docs/readme/heading-how-it-works-light.svg" alt="How it works" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/how-it-works-dark.svg">
+  <img src="docs/readme/how-it-works-light.svg" alt="The source in src/ is compiled again with the original compiler and options, and compared with the original, function by function." width="100%">
+</picture>
 
 A byte-matching decompilation of **The Weakest Link (Europe)**, PlayStation 2, SLES-50503, 10 September 2001. The executable has debug info in stabs, so types, names, source files and lines are the originals.
-The French release, compiled three months later from the same files, is finished as well: https://github.com/lemiur/maillon-faible-france-decomp.
+The French release, compiled three months later from the same files, is finished as well: https://github.com/Byrgenwerth-Labs/maillon-faible-france-decomp.
 
 The game's own code was built unoptimised, and the ten files of its movie player with `-O2`. Traveller's Tales' library nu2 has names only, and isn't part of this project.
 
@@ -9,11 +38,12 @@ The game's own code was built unoptimised, and the ten files of its movie player
 
 NOTES.md says how the compiler was found, which odd forms the source has and why, and what isn't known.
 
-No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. The texts that stand in its code are here, because the
-source doesn't match without them: the menus, what the show says, its contestants, and in `frontend.c` the credits. They belong to their owners. This is an unofficial project, not connected with the game's
-developer or publishers, nor with the television show.
+<a id="setup"></a>
 
-## Setup
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-setup-dark.svg">
+  <img src="docs/readme/heading-setup-light.svg" alt="Setup" width="100%">
+</picture>
 
 1. Put the disc's `SLES_505.03` in `orig/`. SHA-1: `40dacd9cdbaa986c3a478d5e21f44dbb46d78ead`. With the French `SLES_507.09` beside it (Le Maillon Faible, SHA-1 `048ec68d62468fabca76400e70ff099a27ac43bf`), `near` can compare the two; nothing else needs it.
 2. Get `ee-gcc2.9-991111` from [decompme/compilers](https://github.com/decompme/compilers), in a folder of its name under `~/ps2-compilers`. For another place, change "compilers" in `config/toolchain.json`,
@@ -24,7 +54,12 @@ developer or publishers, nor with the television show.
 
 You need Python 3.9 or later. `pip install capstone` adds instruction text to the listings.
 
-## Working on a function
+<a id="working-on-a-function"></a>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/heading-working-dark.svg">
+  <img src="docs/readme/heading-working-light.svg" alt="Working on a function" width="100%">
+</picture>
 
 ```
 python tools/show.py insert_number                      # prototype, locals, original source lines and instructions with names
@@ -52,7 +87,21 @@ build/bin/rules                                         # check src/ against the
 A function counts as matched when its length and every instruction are identical, every address points at the same function, variable or constant as in the original, and it declares
 the same static variables. It must also pass the [match] rules (`rules`); until then it is MATCH-PENDING.
 
-## Compiler
+<table>
+<tr>
+<td>
+<details>
+<summary><b>The progress map</b></summary>
+
+<img src="docs/status.svg" alt="Progress map" width="780">
+
+<sub>Left: every function in address order; green is matched, yellow-green is open. Right: every source file, sized by its functions, filled from the bottom with its matched share. `python tools/status_chart.py` redraws it from `config/functions.csv` and `notes/open/`.</sub>
+
+<!-- status:figures -->247 of 247 functions matched (100%), 299,980 of 299,980 bytes (100%).
+
+</details>
+<details>
+<summary><b>Compiler</b></summary>
 
 | | |
 |---|---|
@@ -62,7 +111,9 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 NOTES.md, "The compiler", has the evidence.
 
-## Layout
+</details>
+<details>
+<summary><b>Layout</b></summary>
 
 | Path | |
 |---|---|
@@ -74,16 +125,36 @@ NOTES.md, "The compiler", has the evidence.
 | `docs/idioms.md` | which C gives which instructions |
 | `NOTES.md`, `AGENTS.md` | what is known and what isn't; the source rules |
 
-## Is the comparison to be trusted?
+</details>
+<details>
+<summary><b>Is the comparison to be trusted?</b></summary>
 
 `build/bin/mutate` plants a mistake in the matching functions and compares again. Two rounds (`mutate -s src -n 2 -r 81`) planted 418 mistakes in the finished source (2026-12-25), and 410 of them compiled. 405 were noticed. The other 5 stand in 4 places, and none is a hole, because they compile to the same code:
 `while (2)` for `while (1)` twice, another array of the same size inside `sizeof()`, and two exchanged `case` labels with the same statement.
 
-The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/lemiur/hard-hitter-tennis-decomp), where the tools come from.
+The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/Byrgenwerth-Labs/hard-hitter-tennis-decomp), where the tools come from.
 
-## Not done yet
+</details>
+<details>
+<summary><b>Not done yet</b></summary>
 
 - The game was never run for this project. What the comments say about it comes from reading the code.
 - There is no link step: functions are compared one by one, and no complete executable is built.
 - nu2, Sony's libraries and the programs of the vector units are not covered.
 - 33 locals of the movie player and three of its small inline functions have names from other games with the same player, because this one's debug info doesn't list them. NOTES.md says which games.
+
+</details>
+<details>
+<summary><b>Disclaimer</b></summary>
+
+No executable, picture, sound or other file of the game is in this repository, and neither is a compiler. You need your own copy of the game. The texts that stand in its code are here, because the
+source doesn't match without them: the menus, what the show says, its contestants, and in `frontend.c` the credits. They belong to their owners. This is an unofficial project, not connected with the game's
+developer or publishers, nor with the television show.
+
+Rights holders who have a concern about this repository can write to the e-mail address on
+[the organization's GitHub profile](https://github.com/Byrgenwerth-Labs).
+
+</details>
+</td>
+</tr>
+</table>
